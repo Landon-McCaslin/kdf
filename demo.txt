@@ -1,0 +1,22 @@
+# Assign a salt in the environment
+
+salt="$(cargo run --quiet -- salt)"
+
+# Get a basic key
+cargo run --quiet -- derive --salt $salt --context demo/base
+
+# Change key parameters
+
+cargo run --quiet derive --salt $salt --context demo/base --key-length 512 --iterations 8 --memory-kib 128000  --parallelism 4
+
+# That's a lot to type, and a lot to remember for multiple derivations. Use a profile to save settings:
+
+cargo run --quiet init --profile demo.toml --context demo/saved --parallelism 4 --memory-kib 128000 --iterations 1
+
+# Then use that profile to derive the same key again:
+
+cargo run --quiet -- derive --profile demo.toml
+
+# Check relative performance on a machine using a benchmark
+
+cargo run --quiet -- bench
